@@ -1,0 +1,1 @@
+TTYS = " ttymxc2 tty1"

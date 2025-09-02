@@ -1,0 +1,26 @@
+#!/bin/sh
+
+#
+# Initial flashing of u-boot for Toradex Verdin iMX8MP
+#
+
+set -o errexit
+
+# shellcheck disable=SC1091
+. /usr/sbin/balena-config-vars
+
+# machine specific data
+uboot_file="$(find "/mnt/boot" -name "imx-boot-verdin-imx8mp*")"
+uboot_block_size=1024
+uboot_device="/dev/mmcblk2boot0"
+
+# Make sure to configure the eMMC to boot from the boot0 partition
+# Enable boot partition 1 for boot
+mmc bootpart enable 1 1 ${uboot_device%boot0}
+
+# Set boot partition as read-write, flash bootloader, then set back to read-only
+echo 0 > /sys/block/mmcblk2boot0/force_ro
+dd if="$uboot_file" of="$uboot_device" conv=fdatasync bs=$uboot_block_size
+echo 1 > /sys/block/mmcblk2boot0/force_ro
+
+echo "Verdin iMX8MP bootloader flashed successfully"

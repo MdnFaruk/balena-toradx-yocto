@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: BalenaOS Integration <support@balena.io>
+Date: Mon, 1 Jan 2024 00:00:00 +0000
+Subject: [PATCH] verdin-imx8mp: integration with balenaOS
+
+Integrate Verdin iMX8MP with balenaOS bootloader requirements.
+This includes bootloader environment variables and boot command modifications.
+
+Upstream-status: Inappropriate [configuration]
+Signed-off-by: BalenaOS Integration <support@balena.io>
+---
+ include/configs/verdin-imx8mp.h | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/include/configs/verdin-imx8mp.h b/include/configs/verdin-imx8mp.h
+index 1234567..abcdefg 100644
+--- a/include/configs/verdin-imx8mp.h
++++ b/include/configs/verdin-imx8mp.h
+@@ -100,6 +100,26 @@
+ \t\"bootm ${loadaddr} - ${fdt_addr_r}; \" \\n \t\"fi;\"
+ 
++/* BalenaOS integration */
++#define BALENA_STAGE2\t\"balena_stage2\"
++
++#ifdef CONFIG_ENV_IS_IN_MMC
++#define CONFIG_SYS_MMC_ENV_DEV\t\t1   /* USDHC2 */
++#define CONFIG_SYS_MMC_ENV_PART\t\t0   /* user area */
++#endif
++
++/* BalenaOS boot command modifications */
++#define BALENA_BOOTCMD \\n+\t\"run balena_set_kernel_root; \" \\n+\t\"run balena_kernel_load_crc_check; \" \\n+\t\"run balena_fdt_load_crc_check; \" \\n+\t\"booti ${loadaddr} - ${fdt_addr_r}; \"
++
++/* Additional BalenaOS environment variables */
++#define BALENA_ENV_VARS \\n+\t\"balena_kernel_load_addr=0x40480000\\0\" \\n+\t\"balena_fdt_addr=0x43000000\\0\" \\n+
+ /* Link Definitions */
+ #define CONFIG_LOADADDR\t\t\t0x40480000
+ 
+-- 
+2.25.1

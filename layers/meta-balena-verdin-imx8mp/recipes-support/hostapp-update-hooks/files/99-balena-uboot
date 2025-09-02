@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Script to update U-Boot environment for Verdin iMX8MP
+# Following meta-resin-toradex patterns for BalenaOS integration
+#
+set -o errexit
+
+. /usr/libexec/os-helpers-logging
+
+info "99-balena-uboot: Update U-Boot environment if needed."
+
+# U-Boot environment device for Verdin iMX8MP
+UBOOT_ENV_FILE="/dev/mmcblk2"
+UBOOT_ENV_OFFSET="0x3F0000"
+UBOOT_ENV_SIZE="0x6000"
+
+# Check if fw_setenv is available
+if ! command -v fw_setenv > /dev/null 2>&1; then
+    warn "fw_setenv not available, skipping U-Boot environment update"
+    exit 0
+fi
+
+# Update U-Boot environment variables if needed
+# These ensure proper BalenaOS boot behavior
+info "Checking U-Boot environment variables..."
+
+# Ensure proper boot configuration for BalenaOS
+if fw_printenv balena_stage2 2>/dev/null | grep -q "balena_stage2=true"; then
+    info "BalenaOS U-Boot environment already configured"
+else
+    info "Configuring U-Boot environment for BalenaOS"
+    fw_setenv balena_stage2 true || warn "Failed to set balena_stage2"
+fi
+
+# Ensure bootdelay is appropriate
+CURRENT_BOOTDELAY=$(fw_printenv bootdelay 2>/dev/null | cut -d'=' -f2 || echo "")
+if [ "$CURRENT_BOOTDELAY" != "2" ]; then
+    info "Setting bootdelay to 2 seconds"
+    fw_setenv bootdelay 2 || warn "Failed to set bootdelay"
+fi
+
+sync
+info "U-Boot environment update completed"

@@ -1,0 +1,43 @@
+# We have a conf and classes directory, add to BBPATH
+BBPATH .= ":${LAYERDIR}"
+
+# We have a recipes directory, add to BBFILES
+BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+            ${LAYERDIR}/recipes-*/*/*.bbappend"
+
+BBFILE_COLLECTIONS += "balena-verdin-imx8mp"
+BBFILE_PATTERN_balena-verdin-imx8mp := "^${LAYERDIR}/"
+BBFILE_PRIORITY_balena-verdin-imx8mp = "1337"
+LAYERSERIES_COMPAT_balena-verdin-imx8mp = "kirkstone"
+
+# Layer dependencies
+LAYERDEPENDS_balena-verdin-imx8mp = "core balena-common toradex-nxp-layer"
+
+# Mask conflicting recipes from Toradex layers - based on meta-resin-toradex pattern
+BBMASK = "toradex-nxp-layer/recipes-qt/|meta-toradex-nxp/recipes-lxde/|meta-toradex-nxp/recipes-browser/|meta-toradex-nxp/recipes-mozilla/|meta-toradex-nxp/recipes-gnome|meta-toradex-nxp/recipes-fsl/packagegroups/|meta-toradex-nxp/recipes-support/florence|meta-toradex-nxp/recipes/trdx-config/|meta-toradex-nxp/recipes-core/psplash/psplash-angstrom_git|meta-toradex-nxp/recipes-sato/|meta-toradex-nxp/recipes-support/icu/|meta-toradex-nxp/recipes-multimedia/gstreamer/|meta-toradex-nxp/recipes-connectivity/midori/|meta-toradex-nxp/recipes-connectivity/connman/"
+
+# Kernel configuration for Verdin iMX8MP
+KERNEL_IMAGETYPE:verdin-imx8mp = "Image.gz"
+KERNEL_PACKAGE_NAME = "kernel"
+
+# Device tree configuration
+KERNEL_DEVICETREE:verdin-imx8mp = " \
+    freescale/imx8mp-verdin-nonwifi-dahlia.dtb \
+    freescale/imx8mp-verdin-wifi-dahlia.dtb \
+    freescale/imx8mp-verdin-nonwifi-dev.dtb \
+    freescale/imx8mp-verdin-wifi-dev.dtb \
+"
+
+# U-Boot configuration
+UBOOT_CONFIG:verdin-imx8mp ??= "sd"
+UBOOT_CONFIG[sd] = "verdin-imx8mp_defconfig,sdboot"
+
+# Serial console configuration
+EARLY_SERIAL_CONSOLE:verdin-imx8mp = "ec_imx6q,0x30880000,115200"
+
+# Remove problematic host tools
+HOSTTOOLS:remove = " git-lfs "
+HOSTTOOLS:remove = " bison "
+
+# Machine features
+MACHINE_FEATURES:remove = "optee"

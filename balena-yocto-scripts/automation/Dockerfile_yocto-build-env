@@ -1,0 +1,51 @@
+FROM ubuntu:22.04 AS yocto-build-env
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install the following utilities (required by poky)
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential chrpath curl diffstat gcc-multilib gawk git-core locales zstd liblz4-tool \
+                                         texinfo unzip wget xterm cpio file python3 openssh-client iputils-ping iproute2 \
+                                         python3-distutils python3-pip python3-pexpect python3-git python3-jinja2 python3-subunit \
+                                         gawk socat xz-utils libegl1-mesa libsdl1.2-dev pylint mesa-common-dev debianutils screen rsync sharutils \
+                                         && rm -rf /var/lib/apt/lists/*
+
+# Set the locale to UTF-8 for bulding with poky morty
+RUN locale-gen en_US.UTF-8
+ENV LANG=en_US.UTF-8
+
+# Additional host packages required by balena
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends apt-transport-https iptables iproute2 procps uidmap && rm -rf /var/lib/apt/lists/*
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends jq nodejs npm sudo && rm -rf /var/lib/apt/lists/*
+
+# Additional host packages required by various BSP layers
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends dos2unix && rm -rf /var/lib/apt/lists/*
+
+# Install docker matching the balena-engine version
+# https://docs.docker.com/engine/install/ubuntu/
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends iptables procps e2fsprogs xfsprogs xz-utils git kmod apt-transport-https ca-certificates curl gnupg lsb-release docker.io && rm -rf /var/lib/apt/lists/*
+VOLUME /var/lib/docker
+
+# Install balena-cli
+# renovate: datasource=github-releases depName=balena-io/balena-cli
+ENV BALENA_CLI_VERSION=v22.2.4
+RUN curl -fsSL https://github.com/balena-io/balena-cli/releases/download/${BALENA_CLI_VERSION}/balena-cli-${BALENA_CLI_VERSION}-linux-x64-standalone.tar.gz | tar -xzf - && \
+    cp -a balena /usr/lib/balena && \
+    ln -sf /usr/lib/balena/bin/balena /usr/bin/balena && \
+    balena version
+
+COPY include/balena-docker.inc /
+COPY entry_scripts/prepare-and-start.sh /
+
+# scripts and packages required for AMI publishing
+COPY include/balena-api.inc include/balena-lib.inc entry_scripts/balena-generate-ami.sh /
+# hadolint ignore=DL3008,DL3015
+RUN apt-get update && apt-get install -y python3-pip udev && rm -rf /var/lib/apt/lists/*
+# hadolint ignore=DL3013
+RUN pip3 install --no-cache-dir awscli
+
+WORKDIR /work

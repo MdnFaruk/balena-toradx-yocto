@@ -1,0 +1,72 @@
+{
+	"slug": "verdin-imx8mp",
+	"version": 1,
+	"name": "Toradex Verdin iMX8M Plus (NEW)",
+	"arch": "aarch64",
+	"state": "NEW",
+	"stateInstructions": {
+		"postProvisioning": [
+			"Reboot the device to complete setup"
+		]
+	},
+	"instructions": [
+		"Flash the downloaded image to an SD card",
+		"Insert the SD card into the Verdin iMX8M Plus",
+		"Power on the device",
+		""
+	],
+	"gettingStartedLink": {
+		"windows": "http://docs.balena.io/verdin-imx8mp/nodejs/getting-started/#adding-your-first-device",
+		"osx": "http://docs.balena.io/verdin-imx8mp/getting-started/#adding-your-first-device",
+		"linux": "http://docs.balena.io/verdin-imx8mp/getting-started/#adding-your-first-device"
+	},
+	"supportsBlink": true,
+	"yocto": {
+		"machine": "verdin-imx8mp",
+		"image": "balena-image",
+		"fstype": "balenaos-img",
+		"version": "yocto-kirkstone",
+		"deployArtifact": "balena-image-verdin-imx8mp.balenaos-img",
+		"compressed": true
+	},
+	"options": [
+		{
+			"isGroup": true,
+			"isCollapsible": true,
+			"collapsed": true,
+			"name": "advanced",
+			"message": "Advanced",
+			"options": [
+				{
+					"message": "Check for updates every X minutes",
+					"name": "appUpdatePollInterval",
+					"type": "number",
+					"min": 10,
+					"default": 10
+				}
+			]
+		}
+	],
+	"configuration": {
+		"config": {
+			"partition": {
+				"primary": 1
+			},
+			"path": "/config.json"
+		}
+	},
+	"initialization": {
+		"options": [
+			{
+				"message": "Select a drive",
+				"type": "drive",
+				"name": "drive"
+			}
+		],
+		"operations": [
+			{
+				"command": "burn"
+			}
+		]
+	}
+}

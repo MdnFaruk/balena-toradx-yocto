@@ -1,0 +1,1 @@
+INTERNAL_DEVICE_KERNEL:verdin-imx8mp = "mmcblk2"
